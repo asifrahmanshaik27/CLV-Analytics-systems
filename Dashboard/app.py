@@ -211,20 +211,68 @@ header {visibility: hidden;}
     border-left: 5px solid #12b76a;
 }
 
-/* Streamlit inputs */
+/* ================================
+   NEW CUSTOMER PAGE - INPUT TEXT
+   ================================ */
+
+/* Input box */
 .stTextInput input,
 .stNumberInput input,
+.stSelectbox input,
 .stSelectbox div[data-baseweb="select"] > div {
     border-radius: 12px !important;
     border: 1px solid #d9d7ef !important;
-    min-height: 44px;
-    background: #fff !important;
+    min-height: 44px !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
 }
 
+/* Number input text */
+.stNumberInput input {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+/* Text input */
+.stTextInput input {
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+}
+
+/* Selectbox selected value */
+.stSelectbox div[data-baseweb="select"] * {
+    color: #000000 !important;
+}
+
+/* Labels */
+.stTextInput label,
+.stNumberInput label,
+.stSelectbox label,
+.stSlider label,
+[data-testid="stWidgetLabel"] p {
+    color: #000000 !important;
+    font-weight: 600 !important;
+}
+
+/* Slider value */
+.stSlider [data-testid="stTickBar"],
+.stSlider [data-testid="stThumbValue"] {
+    color: #000000 !important;
+}
+
+/* Placeholder text */
+.stTextInput input::placeholder,
+.stNumberInput input::placeholder {
+    color: #555555 !important;
+    opacity: 1 !important;
+}
+
+/* Focus */
 .stTextInput input:focus,
 .stNumberInput input:focus {
     border-color: #7c3aed !important;
     box-shadow: 0 0 0 3px rgba(124,58,237,.10) !important;
+    color: #000000 !important;
 }
 
 /* Buttons */
