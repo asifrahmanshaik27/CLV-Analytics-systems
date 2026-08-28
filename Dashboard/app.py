@@ -778,9 +778,13 @@ st.sidebar.markdown("**WORKSPACE**")
 for button_text, page_name in pages:
     if st.sidebar.button(
         button_text,
-        key="nav_" + page_name
+        key="nav_" + page_name,
+        use_container_width=True
     ):
+        # Update both navigation states so the hidden mobile
+        # dropdown cannot reset the page back to Dashboard.
         st.session_state.page = page_name
+        st.session_state.mobile_page_navigation = page_name
         st.rerun()
 
 st.sidebar.divider()
@@ -812,14 +816,25 @@ st.sidebar.markdown(
 # MOBILE / TABLET PAGE NAVIGATION
 # Desktop/laptop uses the sidebar; tablet/mobile uses this dropdown.
 # =========================================================
+
+page_names = [page_name for _, page_name in pages]
+
+# Initialize the mobile widget state once.
+if "mobile_page_navigation" not in st.session_state:
+    st.session_state.mobile_page_navigation = st.session_state.page
+
+# Keep the stored mobile value valid.
+if st.session_state.mobile_page_navigation not in page_names:
+    st.session_state.mobile_page_navigation = st.session_state.page
+
 with st.container(key="mobile_navigation_container"):
     mobile_page = st.selectbox(
         "📱 Page Navigation",
-        options=[page_name for _, page_name in pages],
-        index=[page_name for _, page_name in pages].index(st.session_state.page),
+        options=page_names,
         key="mobile_page_navigation"
     )
 
+# Only the mobile dropdown changes the page when its value differs.
 if mobile_page != st.session_state.page:
     st.session_state.page = mobile_page
     st.rerun()
