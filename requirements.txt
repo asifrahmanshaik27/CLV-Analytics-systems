@@ -6,3 +6,5 @@ scikit-learn
 seaborn
 plotly
 torch
+joblib
+xgboost
