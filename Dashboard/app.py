@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import html
+from pathlib import Path
 import joblib
 import torch
 import torch.nn as nn
@@ -618,22 +619,24 @@ div[data-testid="stTabs"] button {
 """, unsafe_allow_html=True)
 
 
-DATA_PATH = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "Data",
-    "customer_persona_final.csv"
-)
+# ============================================================
+# DEPLOYMENT-SAFE PROJECT PATHS
+# Works locally on Windows and on Streamlit Cloud/Linux.
+# Repository structure:
+# CLV-Analytics-systems/
+# ├── Dashboard/app.py
+# └── Data/...
+# ============================================================
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+DATA_DIR = PROJECT_DIR / "Data"
 
-if not os.path.exists(DATA_PATH):
-    DATA_PATH = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "..",
-        "Data",
-        "customer_persona_final.csv"
+DATA_PATH = DATA_DIR / "customer_persona_final.csv"
+
+if not DATA_PATH.is_file():
+    raise FileNotFoundError(
+        f"customer_persona_final.csv was not found. Expected: {DATA_PATH}"
     )
-
-if not os.path.exists(DATA_PATH):
-    DATA_PATH = "C:/Users/Lenovo/OneDrive/Desktop/CLV/Data/customer_persona_final.csv"
 
 
 @st.cache_data
@@ -1035,19 +1038,24 @@ def speech_button(text, language, key):
 # NEW CUSTOMER PREDICTION MODELS
 # ============================================================
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-
+# ============================================================
+# DEPLOYMENT-SAFE MODEL FILE SEARCH
+# ============================================================
 def find_model_file(filename):
     candidates = [
-        os.path.join(BASE_DIR, filename),
-        os.path.join(BASE_DIR, "Data", filename),
-        os.path.join(BASE_DIR, "..", "Data", filename),
+        BASE_DIR / filename,
+        BASE_DIR / "Data" / filename,
+        BASE_DIR / "models" / filename,
+        PROJECT_DIR / filename,
+        PROJECT_DIR / "Data" / filename,
+        PROJECT_DIR / "data" / filename,
+        PROJECT_DIR / "models" / filename,
+        PROJECT_DIR / "Models" / filename,
     ]
 
     for path in candidates:
-        if os.path.isfile(path):
-            return os.path.abspath(path)
+        if path.is_file():
+            return path.resolve()
 
     return None
 
@@ -1131,8 +1139,10 @@ def load_prediction_assets():
 
 try:
     PREDICTION_ASSETS = load_prediction_assets()
+    PREDICTION_ERROR = None
 except Exception as e:
     PREDICTION_ASSETS = None
+    PREDICTION_ERROR = f"{type(e).__name__}: {e}"
 
 
 def build_new_customer_features(values):
@@ -1563,6 +1573,18 @@ elif page == "New Customers":
         unsafe_allow_html=True
     )
 
+    # Show the real deployment problem instead of silently failing.
+    if PREDICTION_ASSETS is None:
+        st.error("❌ Prediction models could not be loaded on this server.")
+        st.code(PREDICTION_ERROR or "Unknown model loading error")
+        st.info(
+            "Expected model files: clv_xgboost_model.pkl, "
+            "churn_ann_scaler.pkl, churn_ann_features.pkl, "
+            "churn_ann_threshold.pkl and churn_ann_model.pth"
+        )
+        st.caption(f"App folder: {BASE_DIR}")
+        st.caption(f"Data folder: {DATA_DIR}")
+
     c1, c2, c3 = st.columns(3)
 
     with c1:
@@ -1891,13 +1913,13 @@ elif page == "New Customers":
 
         except Exception as e:
 
-            st.error(
-                "Prediction failed. Please check that the "
-                "trained XGBoost and ANN model files are "
-                "present in your Data folder."
-            )
-
+            st.error("❌ Prediction failed.")
             st.exception(e)
+            st.caption(
+                "The full error above is shown so deployment issues such as "
+                "missing dependencies, incompatible model versions, or feature "
+                "mismatches can be identified directly."
+            )
 
 
 elif page == "Customer Analysis":
